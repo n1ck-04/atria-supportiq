@@ -2,17 +2,21 @@
 import hashlib
 
 def in_canary(user_id, percent):
-    # TODO: stable sha256 bucket of user_id in [0,100); True when bucket < percent
-    raise NotImplementedError
+    bucket = int(hashlib.sha256(str(user_id).encode()).hexdigest(), 16) % 100
+    return bucket < percent
 
 def assign_variant(user_id, percent):
-    # TODO: 'canary' or 'stable'
-    raise NotImplementedError
+    return "canary" if in_canary(user_id, percent) else "stable"
 
 def canary_share(user_ids, percent):
-    # TODO: fraction of users routed to canary, round(.,2)
-    raise NotImplementedError
+    if not user_ids:
+        return 0.0
+    return round(sum(in_canary(u, percent) for u in user_ids) / len(user_ids), 2)
 
 def decide_release(canary_score, stable_score, margin):
-    # TODO: promote / rollback / hold from the score margin
-    raise NotImplementedError
+    diff = round(canary_score - stable_score, 4)
+    if diff >= margin:
+        return "promote"
+    if diff <= -margin:
+        return "rollback"
+    return "hold"
