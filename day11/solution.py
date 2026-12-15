@@ -10,13 +10,29 @@ SCORE_ROWS = [
 
 def should_promote(candidate, prod, metric, min_delta):
     """True iff candidate[metric] >= prod[metric] + min_delta (False if metric missing)."""
-    raise NotImplementedError
+    if metric not in candidate or metric not in prod:
+        return False
+    return candidate[metric] >= prod[metric] + min_delta
+
 
 def passes_gates(candidate, gates):
     """gates maps metric -> (op, value) with op in {'min','max'}. Return True iff every
     gate holds: 'min' needs value >= bound, 'max' needs value <= bound. Missing metric fails."""
-    raise NotImplementedError
+    for metric, (op, bound) in gates.items():
+        if metric not in candidate:
+            return False
+        value = candidate[metric]
+        if op == "min":
+            ok = value >= bound
+        elif op == "max":
+            ok = value <= bound
+        else:
+            raise ValueError(f"unknown gate op: {op}")
+        if not ok:
+            return False
+    return True
+
 
 def batch_predict(rows, threshold):
     """Return the sorted list of row ids whose score >= threshold."""
-    raise NotImplementedError
+    return sorted(row["id"] for row in rows if row["score"] >= threshold)
