@@ -2,13 +2,16 @@
 _RANK = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 
 def find_unpinned(deps):
-    # TODO: return sorted names of deps missing an exact version or a hash list
-    raise NotImplementedError
+    return sorted(d["name"] for d in deps if not d.get("version") or not d.get("hashes"))
 
 def scan_vulnerable(sbom, advisories):
-    # TODO: return sorted 'name==version' for components whose version is advised vulnerable
-    raise NotImplementedError
+    return sorted(
+        f"{item['name']}=={item['version']}"
+        for item in sbom
+        if item["version"] in advisories.get(item["name"], [])
+    )
 
 def severity_gate(findings, min_severity):
-    # TODO: return True if any finding meets/exceeds the min severity
-    raise NotImplementedError
+    # An unknown severity raises KeyError, so it can never slip through the gate.
+    limit = _RANK[min_severity]
+    return any(_RANK[finding["severity"]] >= limit for finding in findings)
